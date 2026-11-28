@@ -93,6 +93,24 @@ photo, upload a file with the same name to `images/`. If a change breaks the
 build, the Actions tab shows a red mark and the live site keeps the last good
 version.
 
+## Families page (password-protected)
+
+`members.html` is a private page for school families, linked as "Families sign in" in
+the footer. Its content lives in `content/members.json` (currently the school calendar).
+
+- The page is only built when the `MEMBERS_PASSWORD` repository secret is set
+  (Settings > Secrets and variables > Actions > Secrets). Changing the secret and
+  re-running the workflow changes the password.
+- The calendar is encrypted with the password before it is published, so the live page
+  holds no readable dates until someone enters the password. The repository itself is
+  public, though, so `content/members.json` can be read on GitHub. Put nothing in it that
+  must stay private, or make the repository private (GitHub Pages on a private repository
+  needs a paid GitHub plan).
+- Calendar entries take `date` (and optional `end`) written as `2026-09-08`, a `type`
+  (`first`, `closed`, `early`, `event` or `last`) and an English/Spanish `title` and
+  optional `note`. `npm run check` catches typos in dates and types.
+- Previews of the working branch publish to `/preview/` with a sample password.
+
 ## Project layout
 
 ```

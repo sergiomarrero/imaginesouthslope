@@ -1,0 +1,67 @@
+{
+  "_note": "Content for the password-protected Families page (members.html). This file is public in the repository; only the published page is locked. The password comes from the MEMBERS_PASSWORD setting, never from this file.",
+  "sample": true,
+  "meta": {
+    "title": { "en": "Families", "es": "Familias" },
+    "description": { "en": "Private page for Imagine South Slope Montessori families.", "es": "Página privada para las familias de Imagine South Slope Montessori." }
+  },
+  "lock": {
+    "eyebrow": { "en": "Families only", "es": "Solo para familias" },
+    "title": { "en": "Welcome, families", "es": "Bienvenidas, familias" },
+    "text": { "en": "Enter the family password to see the school calendar and updates.", "es": "Escribe la contraseña de familias para ver el calendario escolar y los avisos." },
+    "label": { "en": "Family password", "es": "Contraseña de familias" },
+    "show": { "en": "Show", "es": "Mostrar" },
+    "hide": { "en": "Hide", "es": "Ocultar" },
+    "remember": { "en": "Keep me signed in on this device", "es": "Mantener la sesión en este dispositivo" },
+    "submit": { "en": "Open", "es": "Entrar" },
+    "checking": { "en": "Checking…", "es": "Comprobando…" },
+    "wrong": { "en": "That password didn't work. Please try again.", "es": "Esa contraseña no funcionó. Inténtalo de nuevo." },
+    "help": { "en": "Don't have the password? Ask Edith or email", "es": "¿No tienes la contraseña? Pregúntale a Edith o escribe a" },
+    "noJs": { "en": "This page needs JavaScript turned on.", "es": "Esta página necesita JavaScript activado." },
+    "unsupported": { "en": "This browser can't open the page. Please try a current version of Safari, Chrome or Firefox.", "es": "Este navegador no puede abrir la página. Prueba con una versión actual de Safari, Chrome o Firefox." },
+    "signOut": { "en": "Sign out", "es": "Cerrar sesión" }
+  },
+  "page": {
+    "eyebrow": { "en": "Families", "es": "Familias" },
+    "title": { "en": "School calendar", "es": "Calendario escolar" },
+    "year": "2026–2027",
+    "intro": { "en": "Closures, first and last days, and early dismissals for the school year. The school is open Monday to Friday, 9:00 AM to 3:00 PM, on every day not listed as closed.", "es": "Cierres, primer y último día y salidas temprano del año escolar. La escuela abre de lunes a viernes, de 9:00 AM a 3:00 PM, todos los días que no aparecen como cerrados." },
+    "sampleNote": { "en": "Sample dates for preview only. The real school calendar will replace them.", "es": "Fechas de ejemplo solo para la vista previa. El calendario real de la escuela las reemplazará." },
+    "nextUp": { "en": "Next up", "es": "Próximamente" },
+    "today": { "en": "Today", "es": "Hoy" },
+    "inDays": { "en": "in {n} days", "es": "en {n} días" },
+    "tomorrow": { "en": "tomorrow", "es": "mañana" },
+    "addAll": { "en": "Add all dates to my calendar", "es": "Agregar todas las fechas a mi calendario" },
+    "addHelp": { "en": "Works with Apple Calendar, Google Calendar and Outlook.", "es": "Funciona con Apple Calendar, Google Calendar y Outlook." },
+    "print": { "en": "Print", "es": "Imprimir" },
+    "closedDays": { "en": "school days closed", "es": "días de escuela cerrada" },
+    "questions": { "en": "Questions about the calendar? Call or email us.", "es": "¿Preguntas sobre el calendario? Llámanos o escríbenos." }
+  },
+  "types": {
+    "first": { "en": "First day", "es": "Primer día" },
+    "closed": { "en": "No school", "es": "Sin clases" },
+    "early": { "en": "Early dismissal", "es": "Salida temprano" },
+    "event": { "en": "Family event", "es": "Evento familiar" },
+    "last": { "en": "Last day", "es": "Último día" }
+  },
+  "calendar": [
+    { "date": "2026-09-07", "type": "closed", "title": { "en": "Labor Day", "es": "Día del Trabajo" } },
+    { "date": "2026-09-09", "type": "first", "title": { "en": "First day of school", "es": "Primer día de clases" }, "note": { "en": "Gentle start: half day, 9:00 to 12:00.", "es": "Comienzo suave: medio día, de 9:00 a 12:00." } },
+    { "date": "2026-09-21", "type": "closed", "title": { "en": "Yom Kippur", "es": "Yom Kipur" } },
+    { "date": "2026-10-12", "type": "closed", "title": { "en": "Indigenous Peoples' Day", "es": "Día de los Pueblos Indígenas" } },
+    { "date": "2026-11-03", "type": "closed", "title": { "en": "Election Day", "es": "Día de Elecciones" } },
+    { "date": "2026-11-11", "type": "closed", "title": { "en": "Veterans Day", "es": "Día de los Veteranos" } },
+    { "date": "2026-11-25", "type": "early", "title": { "en": "Early dismissal before Thanksgiving", "es": "Salida temprano antes de Acción de Gracias" }, "note": { "en": "Pickup at 12:00.", "es": "Recogida a las 12:00." } },
+    { "date": "2026-11-26", "end": "2026-11-27", "type": "closed", "title": { "en": "Thanksgiving break", "es": "Receso de Acción de Gracias" } },
+    { "date": "2026-12-18", "type": "event", "title": { "en": "Posada and winter sing-along", "es": "Posada y cantos de invierno" }, "note": { "en": "Families welcome at 2:15.", "es": "Familias bienvenidas a las 2:15." } },
+    { "date": "2026-12-24", "end": "2027-01-01", "type": "closed", "title": { "en": "Winter break", "es": "Vacaciones de invierno" }, "note": { "en": "School reopens Monday, January 4.", "es": "La escuela reabre el lunes 4 de enero." } },
+    { "date": "2027-01-18", "type": "closed", "title": { "en": "Martin Luther King Jr. Day", "es": "Día de Martin Luther King Jr." } },
+    { "date": "2027-02-15", "end": "2027-02-19", "type": "closed", "title": { "en": "Midwinter recess", "es": "Receso de mitad de invierno" } },
+    { "date": "2027-03-26", "type": "closed", "title": { "en": "Good Friday", "es": "Viernes Santo" } },
+    { "date": "2027-04-19", "end": "2027-04-23", "type": "closed", "title": { "en": "Spring break", "es": "Vacaciones de primavera" } },
+    { "date": "2027-05-31", "type": "closed", "title": { "en": "Memorial Day", "es": "Día de los Caídos" } },
+    { "date": "2027-06-11", "type": "event", "title": { "en": "End-of-year picnic", "es": "Picnic de fin de año" }, "note": { "en": "At JJ Byrne Playground, weather permitting.", "es": "En JJ Byrne Playground, si el clima lo permite." } },
+    { "date": "2027-06-18", "type": "closed", "title": { "en": "Juneteenth (observed)", "es": "Juneteenth (feriado)" } },
+    { "date": "2027-06-25", "type": "last", "title": { "en": "Last day of school", "es": "Último día de clases" }, "note": { "en": "Early dismissal at 12:00.", "es": "Salida temprano a las 12:00." } }
+  ]
+}

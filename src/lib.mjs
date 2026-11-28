@@ -9,6 +9,8 @@ export const PAGE_FILE = {
   program: 'program.html',
   admissions: 'admissions.html',
   contact: 'contact.html',
+  // Password-protected families page: built only when MEMBERS_PASSWORD is set, never in the nav.
+  members: 'members.html',
 };
 
 export function esc(s) {

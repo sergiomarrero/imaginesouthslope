@@ -1,0 +1,55 @@
+name: Publish a preview of the working branch
+
+# Builds this branch into /preview/ on the published site, without touching the live pages,
+# so changes can be shared as a link before they go to main. The preview is hidden from search
+# engines, and the next publish from main clears it.
+#
+# Families page password: the MEMBERS_PASSWORD repository secret if set, otherwise a sample
+# password for previews only (it is visible here, so never use it for the real page).
+
+on:
+  push:
+    branches: [claude/website-remake-dynamic-f6up20]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    env:
+      CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+      MEMBERS_PASSWORD: ${{ secrets.MEMBERS_PASSWORD || 'familias2026' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the preview
+        run: |
+          if [ -n "$CUSTOM_DOMAIN" ]; then
+            BASE="https://$CUSTOM_DOMAIN/preview"
+          else
+            BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/preview"
+          fi
+          npm run check
+          SITE_BASE_URL="$BASE" npm run build
+          find dist -name '*.html' -exec sed -i 's#<meta charset="utf-8">#<meta charset="utf-8">\n<meta name="robots" content="noindex">#' {} +
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: published
+      - name: Add it under /preview/ and publish
+        run: |
+          rm -rf published/preview
+          cp -r dist published/preview
+          rm -f published/preview/CNAME published/preview/.nojekyll
+          cd published
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -q -m "Preview from ${GITHUB_SHA}" || echo "No changes"
+          git push origin HEAD:gh-pages
