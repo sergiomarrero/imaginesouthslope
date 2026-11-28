@@ -519,6 +519,8 @@ a.ccard:hover { border-color: var(--cobalt); }
 .mem__nextlabel { margin: 0 .25rem .7rem; color: #fff; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
 .mem__next .mem__item { border-color: transparent; }
 .mem__tools { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.75rem; }
+/* Long labels (Spanish) wrap on small phones instead of pushing the page sideways */
+.mem__tools .btn { white-space: normal; text-align: left; }
 .mem__help { margin: .6rem 0 0; font-size: .88rem; color: var(--muted); }
 .mem__legend { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.5rem 0 .5rem; }
 .mem__months { display: grid; gap: 1.75rem; margin-top: 1.25rem; }

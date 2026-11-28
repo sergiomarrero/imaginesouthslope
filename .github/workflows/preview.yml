@@ -4,8 +4,8 @@ name: Publish a preview of the working branch
 # so changes can be shared as a link before they go to main. The preview is hidden from search
 # engines, and the next publish from main clears it.
 #
-# Families page password: the MEMBERS_PASSWORD repository secret if set, otherwise a sample
-# password for previews only (it is visible here, so never use it for the real page).
+# Families page password: the MEMBERS_PASSWORD repository secret if set, otherwise "imagine"
+# (visible in this file, so anyone reading the repository can see it).
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
-      MEMBERS_PASSWORD: ${{ secrets.MEMBERS_PASSWORD || 'familias2026' }}
+      MEMBERS_PASSWORD: ${{ secrets.MEMBERS_PASSWORD || 'imagine' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

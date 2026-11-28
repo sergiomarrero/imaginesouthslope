@@ -99,7 +99,7 @@ version.
 the footer. Its content lives in `content/members.json` (currently the school calendar).
 
 - The page is only built when the `MEMBERS_PASSWORD` repository secret is set
-  (Settings > Secrets and variables > Actions > Secrets). Changing the secret and
+  (Settings > Secrets and variables > Actions > Secrets). Passwords are not case-sensitive. Changing the secret and
   re-running the workflow changes the password.
 - The calendar is encrypted with the password before it is published, so the live page
   holds no readable dates until someone enters the password. The repository itself is
@@ -109,7 +109,7 @@ the footer. Its content lives in `content/members.json` (currently the school ca
 - Calendar entries take `date` (and optional `end`) written as `2026-09-08`, a `type`
   (`first`, `closed`, `early`, `event` or `last`) and an English/Spanish `title` and
   optional `note`. `npm run check` catches typos in dates and types.
-- Previews of the working branch publish to `/preview/` with a sample password.
+- Previews of the working branch publish to `/preview/`, with the password `imagine` unless the secret is set.
 
 ## Project layout
 

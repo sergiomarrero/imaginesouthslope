@@ -63,7 +63,7 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var pass = input.value.trim();
+    var pass = input.value.trim().toLowerCase(); // matches normalizePassword in src/protect.mjs
     if (!pass) { input.focus(); return; }
     error.textContent = '';
     submit.disabled = true;

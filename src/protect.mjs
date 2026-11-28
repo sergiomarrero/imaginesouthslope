@@ -6,11 +6,14 @@ import { randomBytes, pbkdf2Sync, createCipheriv } from 'node:crypto';
 
 export const KDF_ITERATIONS = 200000;
 
+export const normalizePassword = (p) => String(p).trim().toLowerCase();
+
 export function encryptForPage(password, plaintext) {
   if (!password) throw new Error('encryptForPage needs a password');
   const salt = randomBytes(16);
   const iv = randomBytes(12);
-  const key = pbkdf2Sync(String(password), salt, KDF_ITERATIONS, 32, 'sha256');
+  // Not case-sensitive: phones often capitalize the first letter. members.js lowercases too.
+  const key = pbkdf2Sync(normalizePassword(password), salt, KDF_ITERATIONS, 32, 'sha256');
   const cipher = createCipheriv('aes-256-gcm', key, iv);
   const body = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   // Web Crypto expects the 16-byte GCM tag appended to the ciphertext.
