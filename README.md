@@ -98,9 +98,10 @@ version.
 `members.html` is a private page for school families, linked as "Families sign in" in
 the footer. Its content lives in `content/members.json` (currently the school calendar).
 
-- The page is only built when the `MEMBERS_PASSWORD` repository secret is set
-  (Settings > Secrets and variables > Actions > Secrets). Passwords are not case-sensitive. Changing the secret and
-  re-running the workflow changes the password.
+- The password is `imagine`, set in `.github/workflows/deploy.yml`. To change it
+  without showing it in the code, add a `MEMBERS_PASSWORD` repository secret
+  (Settings > Secrets and variables > Actions > Secrets), which takes priority, then
+  re-run the workflow. Passwords are not case-sensitive.
 - The calendar is encrypted with the password before it is published, so the live page
   holds no readable dates until someone enters the password. The repository itself is
   public, though, so `content/members.json` can be read on GitHub. Put nothing in it that
