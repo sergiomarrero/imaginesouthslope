@@ -519,11 +519,14 @@ function membersContent(ctx) {
   const { t, school } = ctx;
   const m = ctx.members;
   const items = [...m.calendar].sort((a, b) => a.date.localeCompare(b.date));
-  // School days closed: weekdays inside "closed" entries.
-  let closedDays = 0;
-  for (const it of items.filter((x) => x.type === 'closed')) {
-    for (let d = ymd(it.date); d <= ymd(it.end || it.date); d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDay() % 6) closedDays += 1;
-  }
+  // Weekdays (Monday to Friday) from start to end, inclusive.
+  const weekdays = (start, end) => {
+    const days = [];
+    for (let d = ymd(start); d <= ymd(end || start); d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDay() % 6) days.push(d.toISOString().slice(0, 10));
+    return days;
+  };
+  // School days closed, each counted once even if entries overlap.
+  const closedDays = new Set(items.filter((x) => x.type === 'closed').flatMap((it) => weekdays(it.date, it.end))).size;
   const months = [];
   for (const it of items) {
     const key = it.date.slice(0, 7);
@@ -532,8 +535,8 @@ function membersContent(ctx) {
   }
   const range = (it) => {
     if (!it.end || it.end === it.date) return '';
-    const days = Math.round((ymd(it.end) - ymd(it.date)) / 864e5) + 1;
-    const label = ctx.lang === 'es' ? `${days} días` : `${days} days`;
+    const days = weekdays(it.date, it.end).length;
+    const label = ctx.lang === 'es' ? `${days} ${days === 1 ? 'día' : 'días'} de escuela` : `${days} school ${days === 1 ? 'day' : 'days'}`;
     return `<p class="mem__range">${icon('calendar')}${esc(fmt(ctx, it.date, { weekday: 'short', month: 'short', day: 'numeric' }))} – ${esc(fmt(ctx, it.end, { weekday: 'short', month: 'short', day: 'numeric' }))} · ${label}</p>`;
   };
   const row = (it) => `<li class="mem__item mem__item--${esc(it.type)}" data-start="${esc(it.date)}" data-end="${esc(it.end || it.date)}">
@@ -553,14 +556,14 @@ function membersContent(ctx) {
     <div class="mem__head">
       <div>
         <p class="eyebrow">${esc(t(m.page.eyebrow))}</p>
-        <h1 class="phero__title mem__h1" tabindex="-1">${esc(t(m.page.title))} <span class="mem__year">${esc(m.page.year)}</span></h1>
+        <h1 class="phero__title mem__h1" tabindex="-1">${esc(t(m.page.title))} ${m.page.year ? `<span class="mem__year">${esc(m.page.year)}</span>` : ''}</h1>
         <p class="phero__intro">${esc(t(m.page.intro))}</p>
       </div>
       <div class="mem__stat"><strong>${closedDays}</strong><span>${esc(t(m.page.closedDays))}</span></div>
     </div>
     <div class="mem__next" data-mem-next hidden></div>
     <div class="mem__tools">
-      <button class="btn btn--primary" type="button" data-mem-ics data-file="imagine-calendar-${esc(m.page.year.replace(/[^0-9]+/g, '-'))}.ics">${icon('calendar-plus', 'btn__icon btn__icon--lead')}${esc(t(m.page.addAll))}</button>
+      <button class="btn btn--primary" type="button" data-mem-ics data-file="imagine-calendar-${esc(String(m.page.year || '').replace(/[^0-9]+/g, '-') || 'school')}.ics">${icon('calendar-plus', 'btn__icon btn__icon--lead')}${esc(t(m.page.addAll))}</button>
       <button class="btn btn--ghost" type="button" data-mem-print>${icon('printer', 'btn__icon btn__icon--lead')}${esc(t(m.page.print))}</button>
       <button class="btn btn--ghost mem__out" type="button" data-mem-signout>${icon('logout', 'btn__icon btn__icon--lead')}${esc(t(m.lock.signOut))}</button>
     </div>
@@ -583,7 +586,7 @@ function members(ctx) {
   const m = ctx.members;
   const l = m.lock;
   const payload = encryptForPage(ctx.membersPassword, JSON.stringify(membersContent(ctx)));
-  const strings = { wrong: t(l.wrong), checking: t(l.checking), submit: t(l.submit), show: t(l.show), hide: t(l.hide), unsupported: t(l.unsupported), nextUp: t(m.page.nextUp), today: t(m.page.today), tomorrow: t(m.page.tomorrow), inDays: t(m.page.inDays) };
+  const strings = { wrong: t(l.wrong), checking: t(l.checking), submit: t(l.submit), show: t(l.show), hide: t(l.hide), unsupported: t(l.unsupported), nextUp: t(m.page.nextUp), now: t(m.page.now), today: t(m.page.today), tomorrow: t(m.page.tomorrow), inDays: t(m.page.inDays) };
   const body = `
 <section class="lock" data-members>
   <div class="wrap">

@@ -26,6 +26,11 @@
   };
   var fromB64 = function (s) { var b = atob(s); var a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
 
+  // Browsers only allow the decryption on https, so move a plain-http visit over to https first.
+  if (!window.isSecureContext && location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    location.replace('https:' + location.href.slice(5));
+    return;
+  }
   var subtle = window.crypto && window.crypto.subtle;
   if (!subtle || !window.TextEncoder) {
     error.textContent = T.unsupported || '';
@@ -43,7 +48,10 @@
       .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
   }
 
+  var opened = false;
   function open(data, focus) {
+    if (opened) return; // a remembered password and a typed one can both finish
+    opened = true;
     out.innerHTML = data.html;
     out.hidden = false;
     root.hidden = true;
@@ -63,34 +71,44 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var pass = input.value.trim().toLowerCase(); // matches normalizePassword in src/protect.mjs
+    if (opened || card.classList.contains('is-checking')) return;
+    var pass = input.value.normalize('NFC').trim().toLowerCase(); // matches normalizePassword in src/protect.mjs
     if (!pass) { input.focus(); return; }
     error.textContent = '';
     submit.disabled = true;
     submit.firstChild.textContent = T.checking;
-    unlock(pass)
-      .then(function (data) {
+    unlock(pass).then(
+      function (data) {
         if (remember.checked) store.set(pass); else store.clear();
         open(data, true);
-      })
-      .catch(function () {
+      },
+      function () {
+        // Only a failed decryption means a wrong password.
         error.textContent = T.wrong;
+        submit.disabled = false;
+        submit.firstChild.textContent = T.submit;
         input.select();
-      })
-      .then(function () { submit.disabled = false; submit.firstChild.textContent = T.submit; });
+      }
+    );
   });
 
   // Open straight away when this device remembers the password; fall back to the form if it changed.
   var saved = store.get();
   if (saved) {
     card.classList.add('is-checking');
-    unlock(saved).then(function (data) { open(data, false); }).catch(function () { store.clear(); card.classList.remove('is-checking'); });
+    unlock(saved).then(
+      function (data) { card.classList.remove('is-checking'); open(data, false); },
+      function () { store.clear(); card.classList.remove('is-checking'); }
+    );
   }
 
   /* ---------- Calendar helpers, once unlocked ---------- */
+  // "Today" in New York, where the school is, whatever time zone the device is set to.
   function todayIso() {
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
   }
   function daysBetween(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5); }
 
@@ -106,7 +124,7 @@
     var nextBox = out.querySelector('[data-mem-next]');
     if (next && nextBox) {
       var start = next.getAttribute('data-start');
-      var when = start <= today ? T.today : daysBetween(today, start) === 1 ? T.tomorrow : (T.inDays || '').replace('{n}', daysBetween(today, start));
+      var when = start < today ? T.now : start === today ? T.today : daysBetween(today, start) === 1 ? T.tomorrow : (T.inDays || '').replace('{n}', daysBetween(today, start));
       next.classList.add('is-next');
       nextBox.innerHTML = '<p class="mem__nextlabel"></p>';
       nextBox.querySelector('.mem__nextlabel').textContent = T.nextUp + ' · ' + when;
@@ -115,6 +133,7 @@
       copy.removeAttribute('data-start');
       var ul = document.createElement('ul');
       ul.className = 'mem__list';
+      ul.setAttribute('aria-hidden', 'true'); // the same entry is read in the list below
       ul.appendChild(copy);
       nextBox.appendChild(ul);
       nextBox.hidden = false;
@@ -133,19 +152,32 @@
     d.setUTCDate(d.getUTCDate() + (addDays || 0));
     return d.toISOString().slice(0, 10).replace(/-/g, '');
   }
+  // Lines may be at most 75 bytes (RFC 5545); count bytes, since accented letters take two.
+  var utf8 = new TextEncoder();
   function fold(line) {
     var outL = [];
-    while (line.length > 74) { outL.push(line.slice(0, 74)); line = ' ' + line.slice(74); }
-    outL.push(line);
+    var cur = '';
+    var n = 0;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      var code = line.charCodeAt(i);
+      if (code >= 0xd800 && code <= 0xdbff && i + 1 < line.length) { ch += line[i + 1]; i += 1; }
+      var b = utf8.encode(ch).length;
+      if (n + b > 75) { outL.push(cur); cur = ' '; n = 1; }
+      cur += ch;
+      n += b;
+    }
+    outL.push(cur);
     return outL.join('\r\n');
   }
   function buildIcs(events) {
     var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Imagine South Slope Montessori//Families//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Imagine South Slope Montessori'];
-    events.forEach(function (ev, i) {
+    events.forEach(function (ev) {
       var summary = ev.type === 'first' || ev.type === 'last' ? ev.title : ev.title + ' (' + ev.typeLabel + ')';
       lines.push('BEGIN:VEVENT');
-      lines.push('UID:' + ev.start + '-' + i + '@southslopemontessori.com');
+      // Stable per entry, so importing an updated calendar replaces events instead of duplicating them.
+      lines.push('UID:' + ev.start + '-' + ev.end + '-' + ev.type + '@southslopemontessori.com');
       lines.push('DTSTAMP:' + stamp);
       lines.push('DTSTART;VALUE=DATE:' + icsDate(ev.start));
       lines.push('DTEND;VALUE=DATE:' + icsDate(ev.end, 1));

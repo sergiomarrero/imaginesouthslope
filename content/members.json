@@ -89,11 +89,11 @@
     },
     "nextUp": {
       "en": "Next up",
-      "es": "Próximamente"
+      "es": "Lo próximo"
     },
     "today": {
-      "en": "Today",
-      "es": "Hoy"
+      "en": "today",
+      "es": "hoy"
     },
     "inDays": {
       "en": "in {n} days",
@@ -122,6 +122,10 @@
     "questions": {
       "en": "Questions about the calendar? Call or email us.",
       "es": "¿Preguntas sobre el calendario? Llámanos o escríbenos."
+    },
+    "now": {
+      "en": "happening now",
+      "es": "en curso"
     }
   },
   "types": {
