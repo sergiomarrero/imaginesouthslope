@@ -64,6 +64,9 @@ const membersRaw = await readFile(membersFile, 'utf8').catch(() => null);
 if (membersRaw) {
   let m = null;
   try { m = JSON.parse(membersRaw); } catch (err) { errors.push(`content/members.json has a formatting problem: ${err.message}`); }
+  if (m && !Array.isArray(m.calendar)) errors.push('members.json: "calendar" must be a list of dates');
+  if (m && m.page && m.page.year != null && typeof m.page.year !== 'string') errors.push('members.json: page "year" must be text in quotes, like "2026–2027"');
+  for (const key of ['meta', 'lock', 'page', 'types']) if (m && !m[key]) errors.push(`members.json: section "${key}" is missing`);
   if (m) {
     const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(`${d}T12:00:00Z`)) && new Date(`${d}T12:00:00Z`).toISOString().startsWith(d);
     (m.calendar || []).forEach((it, i) => {

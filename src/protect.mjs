@@ -6,7 +6,7 @@ import { randomBytes, pbkdf2Sync, createCipheriv } from 'node:crypto';
 
 export const KDF_ITERATIONS = 200000;
 
-export const normalizePassword = (p) => String(p).trim().toLowerCase();
+export const normalizePassword = (p) => String(p).normalize('NFC').trim().toLowerCase();
 
 export function encryptForPage(password, plaintext) {
   if (!password) throw new Error('encryptForPage needs a password');
