@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+      # Families page password (not case-sensitive). The MEMBERS_PASSWORD secret overrides it.
+      MEMBERS_PASSWORD: ${{ secrets.MEMBERS_PASSWORD || 'imagine' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -13,6 +13,10 @@ const site = JSON.parse(await readFile(path.join(ROOT, 'content', 'site.json'), 
 const imagesDir = path.join(ROOT, 'images');
 const imageFiles = new Set((await readdir(imagesDir)).filter((f) => /\.(jpe?g|png|webp|gif|svg|avif)$/i.test(f)));
 const sharedJs = await readFile(path.join(ROOT, 'src', 'shared', 'app.js'), 'utf8');
+// Families page: content/members.json, locked with MEMBERS_PASSWORD. Skipped when no password is set.
+const membersPassword = process.env.MEMBERS_PASSWORD || '';
+const members = membersPassword ? JSON.parse(await readFile(path.join(ROOT, 'content', 'members.json'), 'utf8')) : null;
+const membersJs = members ? await readFile(path.join(ROOT, 'src', 'shared', 'members.js'), 'utf8') : '';
 
 const requested = String(process.env.DESIGNS || site.design || 'all').trim();
 const wanted = requested === 'all' ? null : requested.split(',').map((x) => x.trim()).filter(Boolean);
@@ -49,9 +53,12 @@ for (const design of designs) {
   for (const f of imageFiles) await copyFile(path.join(imagesDir, f), path.join(outDir, 'images', f));
   const assets = await design.assets({ sharedJs, root: ROOT });
   for (const [file, content] of Object.entries(assets)) await writeFile(path.join(outDir, 'assets', file), content);
+  const membersPage = Boolean(members) && design.supportsMembers === true;
+  if (membersPage) await writeFile(path.join(outDir, 'assets', 'members.js'), membersJs);
   for (const lang of LANGS) {
-    for (const page of PAGES) {
+    for (const page of membersPage ? [...PAGES, 'members'] : PAGES) {
       const ctx = makeCtx({ site, design, lang, page, imageFiles, baseUrl, urlPrefix });
+      Object.assign(ctx, { members, membersPassword, membersEnabled: Boolean(membersPage) });
       const html = design.render(ctx);
       const target = path.join(outDir, lang === 'es' ? 'es' : '', PAGE_FILE[page]);
       await writeFile(target, html);
@@ -63,6 +70,7 @@ for (const design of designs) {
 
 await writeFile(path.join(DIST, '.designs.json'), JSON.stringify(manifest));
 if (!single) await writeFile(path.join(DIST, 'index.html'), chooserHtml(designs, site));
+if (!membersPassword) console.log('Families page skipped: set MEMBERS_PASSWORD to build members.html.');
 console.log(`Built ${pageCount} pages for ${designs.map((d) => d.meta.name).join(' + ')} into dist/${single ? '' : ' (with a chooser page)'} (${imageFiles.size} photo(s) found${imageFiles.size ? '' : ', placeholders in use'}).`);
 
 function chooserHtml(list, site) {

@@ -169,6 +169,10 @@
       "privacy": {
         "en": "We only use the details you send us to reply to you.",
         "es": "Solo usamos los datos que nos envías para responderte."
+      },
+      "families": {
+        "en": "Families sign in",
+        "es": "Acceso para familias"
       }
     },
     "form": {

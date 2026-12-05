@@ -58,6 +58,26 @@ if (!Array.isArray(data.faq) || !data.faq.length) errors.push('faq needs at leas
 if (!Array.isArray(data.testimonials)) errors.push('testimonials must be a list');
 for (const page of ['home', 'about', 'program', 'admissions', 'contact']) if (!data[page]) errors.push(`section "${page}" is missing`);
 
+// Families page calendar (content/members.json).
+const membersFile = path.join(ROOT, 'content', 'members.json');
+const membersRaw = await readFile(membersFile, 'utf8').catch(() => null);
+if (membersRaw) {
+  let m = null;
+  try { m = JSON.parse(membersRaw); } catch (err) { errors.push(`content/members.json has a formatting problem: ${err.message}`); }
+  if (m) {
+    const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(`${d}T12:00:00Z`)) && new Date(`${d}T12:00:00Z`).toISOString().startsWith(d);
+    (m.calendar || []).forEach((it, i) => {
+      const where = `members.json calendar item ${i + 1}${it.title && it.title.en ? ` ("${it.title.en}")` : ''}`;
+      if (!isDate(it.date)) errors.push(`${where}: "date" must be a real date written like 2026-09-08`);
+      if (it.end && !isDate(it.end)) errors.push(`${where}: "end" must be a real date written like 2026-09-08`);
+      if (it.end && isDate(it.date) && isDate(it.end) && it.end < it.date) errors.push(`${where}: "end" is before "date"`);
+      if (!m.types || !m.types[it.type]) errors.push(`${where}: "type" must be one of ${Object.keys(m.types || {}).join(', ')}`);
+      if (!it.title || !it.title.en) errors.push(`${where}: needs a "title" with English text`);
+      else if (!it.title.es) warnings.push(`${where}: missing Spanish title ("es")`);
+    });
+  }
+}
+
 warnings.forEach((w) => console.warn(`warning: ${w}`));
 errors.forEach((e) => console.error(`error: ${e}`));
 console.log(`${errors.length ? 'Problems found.' : 'content/site.json looks good.'} ${confirmCount} item(s) still marked for the founder to confirm.`);

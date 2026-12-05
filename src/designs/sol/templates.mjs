@@ -1,4 +1,5 @@
 import { headHtml, formHtml, faqHtml, socialLinks, icon, esc } from '../../lib.mjs';
+import { encryptForPage } from '../../protect.mjs';
 
 const sunMark = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="11" fill="#F5B841"/><g stroke="#E39F1E" stroke-width="3" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.9 9.9l4.2 4.2M33.9 33.9l4.2 4.2M9.9 38.1l4.2-4.2M33.9 14.1l4.2-4.2"/></g></svg>`;
 
@@ -93,6 +94,7 @@ ${body}
   <div class="wrap ftr__bottom">
     <p>© ${ctx.year} ${esc(school.legalName)}${school.legalName.endsWith('.') ? '' : '.'} ${esc(t(ui.footer.rights))}</p>
     <p>${esc(t(ui.footer.privacy))}</p>
+    ${ctx.membersEnabled ? `<p><a class="ftr__link ftr__fam" href="${ctx.href('members')}">${icon('lock')}${esc(t(ui.footer.families))}</a></p>` : ''}
   </div>
 </footer>
 <div class="dock">
@@ -504,7 +506,113 @@ function contact(ctx) {
   return layout(ctx, { title: t(c.meta.title), description: t(c.hero.intro), body });
 }
 
-const pages = { home, about, program, admissions, contact };
+/* ---------- Families (password-protected) ---------- */
+// Everything inside the calendar section is encrypted at build time; the page itself only
+// ships the lock screen. See src/protect.mjs and src/shared/members.js.
+const ymd = (d) => new Date(`${d}T12:00:00Z`);
+const fmt = (ctx, d, opts) => ymd(d).toLocaleDateString(ctx.lang === 'es' ? 'es-US' : 'en-US', { timeZone: 'UTC', ...opts });
+
+function membersContent(ctx) {
+  const { t, school } = ctx;
+  const m = ctx.members;
+  const items = [...m.calendar].sort((a, b) => a.date.localeCompare(b.date));
+  // School days closed: weekdays inside "closed" entries.
+  let closedDays = 0;
+  for (const it of items.filter((x) => x.type === 'closed')) {
+    for (let d = ymd(it.date); d <= ymd(it.end || it.date); d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDay() % 6) closedDays += 1;
+  }
+  const months = [];
+  for (const it of items) {
+    const key = it.date.slice(0, 7);
+    if (!months.length || months[months.length - 1].key !== key) months.push({ key, items: [] });
+    months[months.length - 1].items.push(it);
+  }
+  const range = (it) => {
+    if (!it.end || it.end === it.date) return '';
+    const days = Math.round((ymd(it.end) - ymd(it.date)) / 864e5) + 1;
+    const label = ctx.lang === 'es' ? `${days} días` : `${days} days`;
+    return `<p class="mem__range">${icon('calendar')}${esc(fmt(ctx, it.date, { weekday: 'short', month: 'short', day: 'numeric' }))} – ${esc(fmt(ctx, it.end, { weekday: 'short', month: 'short', day: 'numeric' }))} · ${label}</p>`;
+  };
+  const row = (it) => `<li class="mem__item mem__item--${esc(it.type)}" data-start="${esc(it.date)}" data-end="${esc(it.end || it.date)}">
+      <div class="mem__date" aria-hidden="true"><span class="mem__dow">${esc(fmt(ctx, it.date, { weekday: 'short' }))}</span><span class="mem__day">${esc(fmt(ctx, it.date, { day: 'numeric' }))}</span><span class="mem__mon">${esc(fmt(ctx, it.date, { month: 'short' }))}</span></div>
+      <div class="mem__body">
+        <h3 class="mem__title"><span class="visually-hidden">${esc(fmt(ctx, it.date, { weekday: 'long', month: 'long', day: 'numeric' }))}: </span>${esc(t(it.title))}</h3>
+        ${range(it)}
+        ${it.note ? `<p class="mem__note">${esc(t(it.note))}</p>` : ''}
+      </div>
+      <span class="chip chip--${esc(it.type)}">${esc(t(m.types[it.type]))}</span>
+    </li>`;
+  const events = items.map((it) => ({ start: it.date, end: it.end || it.date, type: it.type, typeLabel: t(m.types[it.type]), title: t(it.title), note: it.note ? t(it.note) : '' }));
+  const html = `
+<section class="sec mem">
+  <div class="wrap">
+    ${m.sample ? `<p class="mem__sample">${icon('star')}${esc(t(m.page.sampleNote))}</p>` : ''}
+    <div class="mem__head">
+      <div>
+        <p class="eyebrow">${esc(t(m.page.eyebrow))}</p>
+        <h1 class="phero__title mem__h1" tabindex="-1">${esc(t(m.page.title))} <span class="mem__year">${esc(m.page.year)}</span></h1>
+        <p class="phero__intro">${esc(t(m.page.intro))}</p>
+      </div>
+      <div class="mem__stat"><strong>${closedDays}</strong><span>${esc(t(m.page.closedDays))}</span></div>
+    </div>
+    <div class="mem__next" data-mem-next hidden></div>
+    <div class="mem__tools">
+      <button class="btn btn--primary" type="button" data-mem-ics data-file="imagine-calendar-${esc(m.page.year.replace(/[^0-9]+/g, '-'))}.ics">${icon('calendar-plus', 'btn__icon btn__icon--lead')}${esc(t(m.page.addAll))}</button>
+      <button class="btn btn--ghost" type="button" data-mem-print>${icon('printer', 'btn__icon btn__icon--lead')}${esc(t(m.page.print))}</button>
+      <button class="btn btn--ghost mem__out" type="button" data-mem-signout>${icon('logout', 'btn__icon btn__icon--lead')}${esc(t(m.lock.signOut))}</button>
+    </div>
+    <p class="mem__help">${esc(t(m.page.addHelp))}</p>
+    <ul class="mem__legend">${['first', 'closed', 'early', 'event', 'last'].filter((k) => items.some((it) => it.type === k)).map((k) => `<li><span class="chip chip--${k}">${esc(t(m.types[k]))}</span></li>`).join('')}</ul>
+    <div class="mem__months">
+      ${months.map((mo) => `<section class="mem__month" aria-labelledby="mo-${mo.key}">
+        <h2 class="mem__mtitle" id="mo-${mo.key}">${esc(fmt(ctx, `${mo.key}-01`, { month: 'long', year: 'numeric' }))}</h2>
+        <ol class="mem__list">${mo.items.map(row).join('')}</ol>
+      </section>`).join('')}
+    </div>
+    <p class="mem__foot">${esc(t(m.page.questions))} <a href="${ctx.telHref()}">${esc(ctx.phoneDisplay())}</a> · <a href="${ctx.mailHref()}">${esc(school.email)}</a></p>
+  </div>
+</section>`;
+  return { html, events };
+}
+
+function members(ctx) {
+  const { t, school } = ctx;
+  const m = ctx.members;
+  const l = m.lock;
+  const payload = encryptForPage(ctx.membersPassword, JSON.stringify(membersContent(ctx)));
+  const strings = { wrong: t(l.wrong), checking: t(l.checking), submit: t(l.submit), show: t(l.show), hide: t(l.hide), unsupported: t(l.unsupported), nextUp: t(m.page.nextUp), today: t(m.page.today), tomorrow: t(m.page.tomorrow), inDays: t(m.page.inDays) };
+  const body = `
+<section class="lock" data-members>
+  <div class="wrap">
+    <div class="lock__card" data-lock>
+      <span class="lock__badge">${icon('lock')}</span>
+      <p class="eyebrow">${esc(t(l.eyebrow))}</p>
+      <h1 class="lock__title">${esc(t(l.title))}</h1>
+      <p class="lock__text">${esc(t(l.text))}</p>
+      <noscript><p class="lock__error">${esc(t(l.noJs))}</p></noscript>
+      <form class="lock__form" data-lock-form novalidate>
+        <label class="form__label" for="mem-pass">${esc(t(l.label))}</label>
+        <div class="lock__field">
+          <input class="form__input lock__input" id="mem-pass" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+          <button class="lock__show" type="button" data-lock-show aria-pressed="false">${icon('eye')}<span>${esc(t(l.show))}</span></button>
+        </div>
+        <label class="lock__remember"><input type="checkbox" data-lock-remember checked> ${esc(t(l.remember))}</label>
+        <button class="btn btn--primary btn--block" type="submit" data-lock-submit>${esc(t(l.submit))}${icon('arrow-right', 'btn__icon')}</button>
+        <p class="lock__error" role="alert" data-lock-error></p>
+      </form>
+      <p class="lock__help">${esc(t(l.help))} <a href="${ctx.mailHref()}">${esc(school.email)}</a>.</p>
+    </div>
+  </div>
+</section>
+<div data-members-content hidden></div>
+<script type="application/json" id="members-data">${JSON.stringify({ ...payload, t: strings }).replace(/</g, '\\u003c')}</script>
+<script src="${ctx.asset('members.js')}" defer></script>`;
+  const html = layout(ctx, { title: t(m.meta.title), description: t(m.meta.description), body });
+  // Never list the families page in search results.
+  return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">');
+}
+
+const pages = { home, about, program, admissions, contact, members };
 export function render(ctx) {
   return pages[ctx.page](ctx);
 }

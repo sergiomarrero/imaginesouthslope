@@ -26,6 +26,9 @@ export async function assets({ sharedJs }) {
   return { 'styles.css': css, 'app.js': `${sharedJs}\n${extra}`, 'favicon.svg': favicon };
 }
 
+// This design has the password-protected families page (members.html).
+export const supportsMembers = true;
+
 export function render(ctx) {
   return renderPages(ctx);
 }
