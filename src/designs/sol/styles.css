@@ -566,3 +566,7 @@ a.ccard:hover { border-color: var(--cobalt); }
   .mem__item, .mem__stat { box-shadow: none; break-inside: avoid; }
   .mem__months { grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
 }
+/* Families link in the menus: small lock before the label */
+.nav-fam { display: inline-flex; align-items: center; gap: .35rem; }
+.nav-fam .icon { width: .9em; height: .9em; flex: none; }
+.menu__link.nav-fam .icon { width: .7em; height: .7em; }

@@ -37,6 +37,9 @@ function ctaBand(ctx) {
 function layout(ctx, { title, description, body }) {
   const { t, ui, school, site, lang } = ctx;
   const navLinks = (cls) => ctx.nav().map((n) => `<a class="${cls}${n.active ? ' is-active' : ''}" href="${n.href}"${n.active ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('');
+  // Families page (password-protected) sits at the end of the menu, marked with a lock.
+  const famActive = ctx.page === 'members';
+  const famLink = (cls) => (ctx.membersEnabled ? `<a class="${cls} nav-fam${famActive ? ' is-active' : ''}" href="${ctx.href('members')}"${famActive ? ' aria-current="page"' : ''}>${icon('lock')}${esc(t(ctx.members.meta.title))}</a>` : '');
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -47,7 +50,7 @@ ${headHtml(ctx, { title, description })}
 <header class="hdr" data-header>
   <div class="wrap hdr__in">
     <a class="brand" href="${ctx.href('home')}">${sunMark}<span class="brand__name">Imagine <em>South Slope</em> Montessori</span></a>
-    <nav class="hdr__nav" aria-label="${esc(t(ui.navLabel))}">${navLinks('hdr__link')}</nav>
+    <nav class="hdr__nav" aria-label="${esc(t(ui.navLabel))}">${navLinks('hdr__link')}${famLink('hdr__link')}</nav>
     <div class="hdr__actions">
       ${langLink(ctx, 'lang hdr__lang')}
       ${tourBtn(ctx, 'btn btn--primary btn--sm hdr__cta')}
@@ -56,7 +59,7 @@ ${headHtml(ctx, { title, description })}
   </div>
 </header>
 <div class="menu" id="menu" data-nav>
-  <nav class="menu__nav wrap" aria-label="${esc(t(ui.menu))}">${navLinks('menu__link')}</nav>
+  <nav class="menu__nav wrap" aria-label="${esc(t(ui.menu))}">${navLinks('menu__link')}${famLink('menu__link')}</nav>
   <div class="menu__foot wrap">
     ${tourBtn(ctx, 'btn btn--primary btn--block')}
     <a class="menu__contact" href="${ctx.telHref()}">${icon('phone')}${esc(ctx.phoneDisplay())}</a>
