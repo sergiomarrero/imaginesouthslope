@@ -30,3 +30,5 @@ faces, or choose photos taken from behind or of hands at work.
 To reuse photos from the old site, run `npm run pull-site` on a normal
 internet connection. They land in `images/site/` with a manifest; copy the
 best ones here with the names above.
+
+`og-image.jpg` (1200×630) is the picture shown when a link to the site is shared on Facebook, Instagram, WhatsApp, iMessage or Slack. Replace it with another 1200×630 image to change the preview.

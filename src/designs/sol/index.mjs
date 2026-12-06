@@ -28,6 +28,8 @@ export async function assets({ sharedJs }) {
 
 // This design has the password-protected families page (members.html).
 export const supportsMembers = true;
+// ...and the 404 page.
+export const supportsNotFound = true;
 
 export function render(ctx) {
   return renderPages(ctx);

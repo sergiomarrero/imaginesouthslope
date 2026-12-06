@@ -8,6 +8,8 @@ import { makeCtx, PAGES, LANGS, PAGE_FILE, esc } from './lib.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const baseUrl = (process.env.SITE_BASE_URL || '').replace(/\/$/, '');
+// Addresses on the old GoDaddy site (folder) -> the new page that replaces them.
+const OLD_ADDRESSES = { admission: 'admissions.html', 'contact-us': 'contact.html' };
 
 const site = JSON.parse(await readFile(path.join(ROOT, 'content', 'site.json'), 'utf8'));
 const imagesDir = path.join(ROOT, 'images');
@@ -65,13 +67,74 @@ for (const design of designs) {
       pageCount += 1;
     }
   }
+  if (design.supportsNotFound === true) {
+    for (const lang of LANGS) {
+      const ctx = makeCtx({ site, design, lang, page: 'notFound', imageFiles, baseUrl, urlPrefix });
+      Object.assign(ctx, { members, membersPassword, membersEnabled: Boolean(membersPage) });
+      await writeFile(path.join(outDir, lang === 'es' ? 'es' : '', '404.html'), notFoundPage(design.render(ctx), lang, urlPrefix));
+      pageCount += 1;
+    }
+  }
   manifest.push({ slug, name: design.meta.name, dir: urlPrefix });
 }
 
 await writeFile(path.join(DIST, '.designs.json'), JSON.stringify(manifest));
+if (single) {
+  // Addresses from the old GoDaddy site that search engines and old posts still link to.
+  for (const [from, to] of Object.entries(OLD_ADDRESSES)) {
+    await mkdir(path.join(DIST, from), { recursive: true });
+    await writeFile(path.join(DIST, from, 'index.html'), redirectPage(`../${to}`, baseUrl ? `${baseUrl}/${to}` : ''));
+  }
+  if (baseUrl) {
+    await writeFile(path.join(DIST, 'sitemap.xml'), sitemapXml());
+    await writeFile(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /preview/\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
+  }
+}
 if (!single) await writeFile(path.join(DIST, 'index.html'), chooserHtml(designs, site));
 if (!membersPassword) console.log('Families page skipped: set MEMBERS_PASSWORD to build members.html.');
 console.log(`Built ${pageCount} pages for ${designs.map((d) => d.meta.name).join(' + ')} into dist/${single ? '' : ' (with a chooser page)'} (${imageFiles.size} photo(s) found${imageFiles.size ? '' : ', placeholders in use'}).`);
+
+function redirectPage(rel, abs) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(site.school.name)}</title>
+${abs ? `<link rel="canonical" href="${abs}">` : ''}
+<meta http-equiv="refresh" content="0; url=${rel}">
+<script>location.replace(${JSON.stringify(rel)} + location.hash)</script>
+</head>
+<body><p><a href="${rel}">${esc(site.school.name)}</a></p></body>
+</html>
+`;
+}
+
+// The 404 page is served at whatever address was missing, so its links can't be relative.
+function notFoundPage(html, lang, urlPrefix) {
+  html = html
+    .split('\n')
+    .filter((line) => !/rel="(canonical|alternate)"|property="og:url"/.test(line))
+    .join('\n')
+    .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">');
+  if (!baseUrl) return html;
+  const dir = `${new URL(baseUrl).pathname.replace(/\/$/, '')}/${urlPrefix}${lang === 'es' ? 'es/' : ''}`;
+  return html.replace(/(href|src)="(?![a-z][a-z0-9+.-]*:|#|\/)([^"]*)"/g, (m, attr, url) => `${attr}="${dir}${url}"`);
+}
+
+// All public pages in both languages, with their language alternates.
+function sitemapXml() {
+  const url = (page, lang) => `${baseUrl}/${lang === 'es' ? 'es/' : ''}${PAGE_FILE[page] === 'index.html' ? '' : PAGE_FILE[page]}`;
+  const entries = PAGES.flatMap((page) => LANGS.map((lang) => `  <url>
+    <loc>${url(page, lang)}</loc>
+${LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${url(page, l)}"/>`).join('\n')}
+    <xhtml:link rel="alternate" hreflang="x-default" href="${url(page, 'en')}"/>
+  </url>`));
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries.join('\n')}
+</urlset>
+`;
+}
 
 function chooserHtml(list, site) {
   const cards = list

@@ -71,6 +71,11 @@ GitHub Pages serves at `https://<owner>.github.io/<repo>/`. If the page is not
 live, open the repository's Settings, choose Pages, and pick the `gh-pages`
 branch (folder `/ (root)`) as the source.
 
+Each build also writes `sitemap.xml` and `robots.txt` (for Google Search Console),
+a bilingual `404.html` for missing addresses, and redirects from the old GoDaddy
+addresses `/admission` and `/contact-us` to the new pages (see `OLD_ADDRESSES` in
+`src/build.mjs`). `images/og-image.jpg` is the picture shown when the site is shared.
+
 ### Using the school's own domain
 
 1. At the domain registrar (GoDaddy), point the domain at GitHub Pages. Leave

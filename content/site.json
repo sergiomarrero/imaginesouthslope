@@ -342,6 +342,20 @@
     "faqLabel": {
       "en": "FAQ",
       "es": "Preguntas frecuentes"
+    },
+    "notFound": {
+      "title": {
+        "en": "We couldn't find that page",
+        "es": "No encontramos esa página"
+      },
+      "text": {
+        "en": "Our website has a new look, so some old links have moved. These will get you where you need to go:",
+        "es": "Nuestro sitio web tiene un nuevo diseño y algunos enlaces antiguos cambiaron. Desde aquí puedes llegar a donde necesitas:"
+      },
+      "meta": {
+        "en": "Page not found",
+        "es": "Página no encontrada"
+      }
     }
   },
   "home": {

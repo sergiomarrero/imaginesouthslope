@@ -11,6 +11,8 @@ export const PAGE_FILE = {
   contact: 'contact.html',
   // Password-protected families page: built only when MEMBERS_PASSWORD is set, never in the nav.
   members: 'members.html',
+  // Shown by GitHub Pages for any address that doesn't exist.
+  notFound: '404.html',
 };
 
 export function esc(s) {
@@ -133,10 +135,12 @@ export function headHtml(ctx, { title, description }) {
   const fullTitle = `${title} | ${site.school.name}`;
   const canonical = ctx.absUrl();
   const alt = { en: ctx.absUrl(ctx.page, 'en'), es: ctx.absUrl(ctx.page, 'es') };
-  // Link previews are landscape, so prefer the wide classroom photo over the tall hero.
-  const ogFile = ['room.jpg', 'hero.jpg'].find((f) => ctx.hasImage(f));
+  // Link previews: images/og-image.jpg is made for them (1200x630, the size Facebook, iMessage and
+  // WhatsApp expect); without it, fall back to the wide classroom photo.
+  const ogFile = ['og-image.jpg', 'room.jpg', 'hero.jpg'].find((f) => ctx.hasImage(f));
   const ogImage = ogFile && ctx.baseUrl ? `${ctx.baseUrl}/${ctx.urlPrefix}images/${ogFile}` : '';
   const ogPhoto = ogFile ? ctx.photo(ogFile) : null;
+  const ogAlt = ogFile === 'og-image.jpg' ? `${site.school.name}: ${ctx.t(site.school.description)}` : ogPhoto ? ctx.t(ogPhoto.alt) : '';
   return [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
@@ -156,7 +160,8 @@ export function headHtml(ctx, { title, description }) {
     `<meta property="og:locale" content="${lang === 'es' ? 'es_US' : 'en_US'}">`,
     `<meta property="og:locale:alternate" content="${lang === 'es' ? 'en_US' : 'es_US'}">`,
     ogImage ? `<meta property="og:image" content="${ogImage}">` : '',
-    ogImage && ogPhoto ? `<meta property="og:image:alt" content="${esc(ctx.t(ogPhoto.alt))}">` : '',
+    ogImage && ogFile === 'og-image.jpg' ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : '',
+    ogImage && ogAlt ? `<meta property="og:image:alt" content="${esc(ogAlt)}">` : '',
     '<meta name="twitter:card" content="summary_large_image">',
     `<link rel="icon" href="${ctx.asset('favicon.svg')}" type="image/svg+xml">`,
     '<link rel="preconnect" href="https://fonts.googleapis.com">',
