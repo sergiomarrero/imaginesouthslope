@@ -618,7 +618,24 @@ function members(ctx) {
   return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">');
 }
 
-const pages = { home, about, program, admissions, contact, members };
+/* ---------- 404 (page not found) ---------- */
+function notFound(ctx) {
+  const { t, ui } = ctx;
+  const nf = ui.notFound;
+  const links = ['home', 'program', 'admissions', 'contact'].map((p, i) => `<a class="btn ${i === 0 ? 'btn--primary' : 'btn--ghost'}" href="${ctx.href(p)}">${esc(t(ui.nav[p]))}${i === 0 ? icon('arrow-right', 'btn__icon') : ''}</a>`).join('');
+  const body = `
+<section class="phero phero--plain nf" data-hero>
+  <div class="wrap">
+    <p class="eyebrow">404</p>
+    <h1 class="phero__title">${esc(t(nf.title))}</h1>
+    <p class="phero__intro">${esc(t(nf.text))}</p>
+    <div class="nf__links">${links}</div>
+  </div>
+</section>`;
+  return layout(ctx, { title: t(nf.meta), description: t(nf.text), body });
+}
+
+const pages = { home, about, program, admissions, contact, members, notFound };
 export function render(ctx) {
   return pages[ctx.page](ctx);
 }

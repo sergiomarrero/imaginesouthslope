@@ -42,7 +42,6 @@ jobs:
           echo "Publishing for $BASE"
           npm run check
           SITE_BASE_URL="$BASE" npm run build
-          npm run bundle
           # Pages reads the custom domain from this file; without it every publish would clear the domain.
           if [ -n "$CUSTOM_DOMAIN" ]; then echo "$CUSTOM_DOMAIN" > dist/CNAME; fi
       - name: Publish to the gh-pages branch

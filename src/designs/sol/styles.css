@@ -570,3 +570,6 @@ a.ccard:hover { border-color: var(--cobalt); }
 .nav-fam { display: inline-flex; align-items: center; gap: .35rem; }
 .nav-fam .icon { width: .9em; height: .9em; flex: none; }
 .menu__link.nav-fam .icon { width: .7em; height: .7em; }
+/* 404 page */
+.nf { padding-bottom: 4rem; }
+.nf__links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
